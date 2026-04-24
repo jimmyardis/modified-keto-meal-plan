@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7-Day Clean Fuel Meal Plan</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f5f0e8; }
+    ::-webkit-scrollbar { height: 4px; }
+    ::-webkit-scrollbar-track { background: #ede7d9; }
+    ::-webkit-scrollbar-thumb { background: #c8b89a; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const days = [
+      {
+        day: "MON", label: "Monday",
+        lunch: { name: "Egg & Spinach Scramble", desc: "3 eggs each, sautéed spinach, avocado, olive oil drizzle", emoji: "🍳" },
+        dinner: { name: "Ground Beef Taco Bowls", desc: "Seasoned 85/15 beef, cauliflower rice, romaine cups, shredded cheese, sour cream, salsa", emoji: "🥩" },
+        snacks: ["Macadamia nuts", "String cheese"],
+      },
+      {
+        day: "TUE", label: "Tuesday",
+        lunch: { name: "BLT Lettuce Wraps", desc: "Bacon, avocado, tomato in romaine boats with dijon aioli", emoji: "🥬" },
+        dinner: { name: "Sheet Pan Chicken Thighs", desc: "Bone-in thighs, roasted broccoli & cauliflower, garlic, lemon, butter — make extra for Thursday", emoji: "🍗" },
+        snacks: ["Hard boiled eggs", "Olives"],
+      },
+      {
+        day: "WED", label: "Wednesday",
+        lunch: { name: "Tuna-Stuffed Avocados", desc: "Olive oil tuna, mayo, celery, lemon, served in avocado halves over arugula", emoji: "🥑" },
+        dinner: { name: "Pan-Seared Salmon", desc: "Wild salmon, asparagus, lemon butter sauce, arugula salad with olive oil", emoji: "🐟" },
+        snacks: ["Celery & almond butter", "Macadamia nuts"],
+      },
+      {
+        day: "THU", label: "Thursday",
+        lunch: { name: "Leftover Chicken Arugula Salad", desc: "Pulled Tuesday chicken over arugula, olive oil, lemon, parmesan", emoji: "🥗" },
+        dinner: { name: "Beef & Cabbage Stir-Fry", desc: "Ground beef, shredded cabbage, coconut aminos, garlic, ginger, sesame oil", emoji: "🥢" },
+        snacks: ["Cheese slices", "Hard boiled eggs"],
+      },
+      {
+        day: "FRI", label: "Friday",
+        lunch: { name: "Egg Muffin Cups", desc: "Batch-baked egg cups with bacon, cheese, spinach — make a dozen, grab all weekend", emoji: "🧁" },
+        dinner: { name: "Bunless Burgers + Slaw", desc: "Grass-fed beef patties, all the toppings, creamy no-sugar coleslaw", emoji: "🍔" },
+        snacks: ["Almonds", "String cheese"],
+      },
+      {
+        day: "SAT", label: "Saturday",
+        lunch: { name: "Canned Salmon & Avocado Plates", desc: "Wild canned salmon, sliced avocado, lemon, capers, arugula — no cooking required", emoji: "🐠" },
+        dinner: { name: "Whole Roasted Chicken", desc: "Herb-butter whole bird, roasted Brussels sprouts & zucchini, pan drippings", emoji: "🍽️" },
+        snacks: ["Guacamole & bell pepper strips", "Macadamia nuts"],
+      },
+      {
+        day: "SUN", label: "Sunday",
+        lunch: { name: "Kitchen Sink Frittata", desc: "Everything left in the fridge: eggs, bacon, spinach, cheese, green onion", emoji: "🫕" },
+        dinner: { name: "Zucchini Bolognese", desc: "Ground beef in no-sugar marinara over zucchini noodles, parmesan", emoji: "🥒" },
+        snacks: ["Hard boiled eggs", "Almonds"],
+      },
+    ];
+
+    const shopping = [
+      {
+        category: "🥚 Protein", note: "Spend here — quality matters", accent: "#4a7c59",
+        items: [
+          { name: "Pasture-raised eggs", splurge: true, tip: "The base of half your meals", shop1: "1½ dozen", shop2: "1½ dozen" },
+          { name: "Ground beef 85/15", splurge: true, tip: "Grass-fed if budget allows", shop1: "2 lbs", shop2: "2 lbs" },
+          { name: "Chicken thighs, bone-in skin-on", splurge: false, tip: "Make extra Tue — becomes Thu lunch automatically", shop1: "3 lbs", shop2: null },
+          { name: "Whole chicken", splurge: false, tip: "Saturday roast — one bird feeds all three", shop1: null, shop2: "1 whole bird" },
+          { name: "Wild salmon fillets (frozen)", splurge: true, tip: "Frozen wild-caught = same nutrition, half the price", shop1: "1.5 lbs", shop2: null },
+          { name: "Canned tuna in olive oil", splurge: false, tip: "Check label — no fillers", shop1: "2 cans", shop2: null },
+          { name: "Canned wild salmon", splurge: false, tip: "Best sardine alternative — milder, still rich in omega-3s", shop1: null, shop2: "2 cans" },
+          { name: "Canned sardines in olive oil", splurge: false, tip: "Optional — see Sardine Guide tab", shop1: null, shop2: "2 cans" },
+          { name: "Bacon", splurge: false, tip: "", shop1: "1 lb", shop2: null },
+          { name: "String cheese", splurge: false, tip: "", shop1: "1 pack", shop2: null },
+        ],
+      },
+      {
+        category: "🥦 Produce", note: "Save here — frozen is fine for cooked dishes", accent: "#3d6b4f",
+        items: [
+          { name: "Spinach", splurge: false, tip: "Frozen works great for cooking", shop1: "1 large bag", shop2: "1 large bag" },
+          { name: "Broccoli", splurge: false, tip: "Fresh or frozen both fine", shop1: "2 heads or frozen bag", shop2: null },
+          { name: "Cauliflower + riced bag (frozen)", splurge: false, tip: "Pre-riced frozen saves real time", shop1: "1 head + 1 bag", shop2: null },
+          { name: "Cabbage, green", splurge: false, tip: "~$2 a head, most underrated keto vegetable", shop1: null, shop2: "1 large head" },
+          { name: "Brussels sprouts", splurge: false, tip: "", shop1: null, shop2: "1 lb" },
+          { name: "Zucchini", splurge: false, tip: "Noodles Sunday + roasting Saturday", shop1: null, shop2: "4 medium" },
+          { name: "Asparagus", splurge: false, tip: "", shop1: "1 bunch", shop2: null },
+          { name: "Avocados", splurge: false, tip: "Buy a bag — much cheaper per unit", shop1: "5–6", shop2: "5–6" },
+          { name: "Romaine lettuce", splurge: false, tip: "Wraps + salads", shop1: "2 heads", shop2: null },
+          { name: "Arugula", splurge: false, tip: "", shop1: "1 bag", shop2: "1 bag" },
+          { name: "Celery", splurge: false, tip: "Snacking + tuna salad", shop1: "1 bunch", shop2: null },
+          { name: "Bell peppers", splurge: false, tip: "Snacking with guac", shop1: "2", shop2: "2" },
+          { name: "Garlic", splurge: false, tip: "", shop1: "1 head", shop2: null },
+          { name: "Lemons", splurge: false, tip: "", shop1: "3", shop2: "2" },
+          { name: "Green onions", splurge: false, tip: "Frittata + stir-fry", shop1: null, shop2: "1 bunch" },
+        ],
+      },
+      {
+        category: "🧀 Dairy", note: "Buy blocks not pre-shredded", accent: "#c8860a",
+        items: [
+          { name: "Cheddar cheese block", splurge: false, tip: "Block = 30% cheaper + no starch fillers", shop1: "8 oz", shop2: "8 oz" },
+          { name: "Sour cream", splurge: false, tip: "", shop1: "16 oz", shop2: null },
+          { name: "Heavy cream", splurge: false, tip: "For coffee — skip flavored creamers", shop1: "1 pint", shop2: null },
+          { name: "Butter (Kerrygold if possible)", splurge: true, tip: "Grass-fed butter is meaningfully better", shop1: "1 lb", shop2: null },
+        ],
+      },
+      {
+        category: "🫒 Fats & Oils", note: "Quality matters — you use a lot", accent: "#7a6230",
+        items: [
+          { name: "Quality olive oil, large bottle", splurge: true, tip: "California Olive Ranch — your primary fat all week", shop1: "1 bottle", shop2: null },
+          { name: "Coconut oil", splurge: false, tip: "", shop1: "1 jar", shop2: null },
+          { name: "Coconut aminos", splurge: false, tip: "Soy sauce alternative, no sugar — for stir-fry", shop1: null, shop2: "1 bottle" },
+        ],
+      },
+      {
+        category: "🥜 Nuts & Snacks", note: "Buy all at start — lasts the week", accent: "#8b5e3c",
+        items: [
+          { name: "Macadamia nuts", splurge: true, tip: "Most keto-friendly nut — filling, high fat, low carb", shop1: "8 oz bag", shop2: null },
+          { name: "Almonds", splurge: false, tip: "Budget bulk nut", shop1: "1 lb bag", shop2: null },
+          { name: "Almond butter", splurge: false, tip: "Label check: just almonds + salt", shop1: "1 jar", shop2: null },
+          { name: "Olives", splurge: false, tip: "", shop1: "1 jar", shop2: null },
+        ],
+      },
+      {
+        category: "🧂 Pantry", note: "Buy once — lasts both shops", accent: "#5a6e7a",
+        items: [
+          { name: "No-sugar marinara (Rao's is best)", splurge: false, tip: "Check label carefully — hidden sugar everywhere", shop1: "1 jar", shop2: null },
+          { name: "No-sugar salsa", splurge: false, tip: "", shop1: "1 jar", shop2: null },
+          { name: "Dijon mustard", splurge: false, tip: "", shop1: "1 jar", shop2: null },
+          { name: "Apple cider vinegar", splurge: false, tip: "", shop1: "1 bottle", shop2: null },
+          { name: "Taco seasoning (no sugar)", splurge: false, tip: "DIY: cumin + chili powder + garlic powder + paprika + salt", shop1: "1 pack", shop2: null },
+          { name: "Capers, small jar", splurge: false, tip: "Great with salmon and canned fish", shop1: "1 jar", shop2: null },
+        ],
+      },
+    ];
+
+    const sardineGuide = {
+      why: "Sardines pack more omega-3s per dollar than almost any food on earth — plus calcium, B12, CoQ10, and selenium all in one can. The bones are pressure-cooked until completely soft and edible — you won't feel them. They're actually a feature: sardines are one of the best non-dairy calcium sources around. The only one with any presence at all is the spine; run your thumb along the fillet and it lifts out in one piece. Takes three seconds.",
+      substitute: {
+        title: "Best Gateway: Canned Wild Salmon",
+        desc: "Near-identical nutritional profile — omega-3s, protein, fat — but far milder in flavor and familiar in texture. Swap it 1:1 in any sardine recipe. Wild Planet and Safe Catch are the cleanest brands. Start here, graduate when ready.",
+      },
+      methods: [
+        {
+          name: "Sardine Cakes",
+          tag: "The Convincer",
+          diff: "Easy · ~15 min",
+          why: "Completely transforms texture and tones down the flavor. Tastes like a crab cake — not a sardine.",
+          steps: [
+            "Drain 2 cans sardines, remove any large bones if preferred (optional — they're soft and edible)",
+            "Mix with 1 egg, 2 tbsp almond flour, 1 tsp dijon, juice of half a lemon, salt, pepper, pinch of garlic powder",
+            "Form into 4 patties and pan-fry in olive oil 3 min per side until golden and firm",
+            "Serve over arugula with extra lemon and hot sauce",
+          ],
+        },
+        {
+          name: "Loaded Arugula Plate",
+          tag: "The Italian Way",
+          diff: "Zero cook · 5 min",
+          why: "Strong companion flavors carry the fish. Bitterness + acid neutralizes the fishiness completely.",
+          steps: [
+            "Open sardines, drain, and lay over a big bed of arugula",
+            "Top with capers, thinly sliced green onion, a heavy squeeze of lemon, and a generous olive oil drizzle",
+            "Add sliced avocado alongside — the fat richness balances everything",
+            "Finish with black pepper and flaky salt. Eat immediately.",
+          ],
+        },
+        {
+          name: "Avocado Mash Plate",
+          tag: "The Easiest Entry",
+          diff: "Zero cook · 3 min",
+          why: "Avocado fat completely mutes the fish flavor. Best one to try first if the family is skeptical.",
+          steps: [
+            "Mash 1 avocado with lemon juice, salt, and garlic powder",
+            "Break sardines into chunks and press into the mash",
+            "Top with hot sauce, everything bagel seasoning, or just black pepper",
+            "Eat with celery sticks or bell pepper strips as the vehicle",
+          ],
+        },
+      ],
+      ladder: [
+        "Start with canned wild salmon — same nutrients, zero adjustment period",
+        "Try the avocado mash plate with sardines — the fat carries it",
+        "Graduate to the sardine cakes — now you're tasting food, not fish",
+        "By the arugula plate you'll understand why Italians have eaten these for centuries",
+      ],
+    };
+
+    const batchTips = [
+      { icon: "⭐", text: "Batch-bake egg muffins Friday morning — grab-and-go snacks and lunches all weekend for everyone" },
+      { icon: "🍗", text: "Roast double chicken thighs Tuesday — Thursday lunch is already done, zero effort" },
+      { icon: "🥚", text: "Hard boil a dozen eggs when you unpack each shop — snacks without thinking all week" },
+      { icon: "🥬", text: "Pre-shred half the cabbage when you unpack Shop 2 — stir-fry and coleslaw become 5-min meals" },
+      { icon: "💰", text: "Shop 1 (Mon–Wed): ~$75–90  ·  Shop 2 (Thu–Sun): ~$65–80  ·  Full week ~$140–170 for 3" },
+    ];
+
+    function MealPlan() {
+      const [view, setView] = useState("meals");
+      const [activeDay, setActiveDay] = useState(0);
+      const [shopPeriod, setShopPeriod] = useState("all");
+      const [sardineOpen, setSardineOpen] = useState(null);
+
+      const day = days[activeDay];
+
+      const filteredShopping = shopping.map(cat => ({
+        ...cat,
+        items: cat.items
+          .filter(item => shopPeriod === "all" ? (item.shop1 || item.shop2) : shopPeriod === "shop1" ? item.shop1 : item.shop2)
+          .map(item => ({
+            ...item,
+            qty: shopPeriod === "shop1" ? item.shop1 : shopPeriod === "shop2" ? item.shop2
+              : [item.shop1, item.shop2].filter(Boolean).join(" · "),
+          })),
+      })).filter(c => c.items.length > 0);
+
+      const tabStyle = t => ({
+        flex: 1, padding: "13px 4px", border: "none", cursor: "pointer",
+        background: view === t ? "#f5f0e8" : "transparent",
+        borderBottom: view === t ? "3px solid #4a7c59" : "3px solid transparent",
+        fontFamily: "system-ui,sans-serif", fontSize: "10px", letterSpacing: "1px",
+        textTransform: "uppercase", fontWeight: "700",
+        color: view === t ? "#2d4a35" : "#7a6e5a", transition: "all 0.2s",
+      });
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#f5f0e8", fontFamily: "'Georgia','Times New Roman',serif", color: "#2c2416" }}>
+
+          {/* Header */}
+          <div style={{ background: "linear-gradient(135deg,#2d4a35,#1a2e20)", padding: "30px 24px 22px", textAlign: "center" }}>
+            <div style={{ fontSize: "10px", letterSpacing: "4px", color: "#8fba8f", textTransform: "uppercase", marginBottom: "8px", fontFamily: "system-ui,sans-serif" }}>
+              Modified Keto · 16:8 TRE · 3 People
+            </div>
+            <h1 style={{ margin: 0, fontSize: "clamp(22px,5vw,34px)", color: "#f5f0e8", fontWeight: "normal", lineHeight: 1.2 }}>
+              Seven Days of <em style={{ color: "#a8d5a2" }}>Clean Fuel</em>
+            </h1>
+            <p style={{ color: "#7aa87a", margin: "8px 0 0", fontSize: "13px", fontFamily: "system-ui,sans-serif" }}>
+              Eating window: <strong style={{ color: "#a8d5a2" }}>Noon – 8pm</strong>
+            </p>
+          </div>
+
+          {/* Tabs */}
+          <div style={{ display: "flex", background: "#e8e0d0", borderBottom: "2px solid #d4c8b0", position: "sticky", top: 0, zIndex: 10 }}>
+            {[["meals","📅 Meals"],["shopping","🛒 Shop"],["tips","💡 Tips"],["sardines","🐟 Sardines"]].map(([t,label]) => (
+              <button key={t} onClick={() => setView(t)} style={tabStyle(t)}>{label}</button>
+            ))}
+          </div>
+
+          <div style={{ maxWidth: "680px", margin: "0 auto", paddingBottom: "48px" }}>
+
+            {/* ═══ MEALS ═══ */}
+            {view === "meals" && (
+              <div>
+                <div style={{ display: "flex", gap: "6px", padding: "14px", overflowX: "auto", background: "#ede7d9" }}>
+                  {days.map((d, i) => (
+                    <button key={i} onClick={() => setActiveDay(i)} style={{
+                      flexShrink: 0, padding: "8px 12px", border: "none", cursor: "pointer", borderRadius: "8px",
+                      background: activeDay === i ? "#2d4a35" : "#ddd5c0",
+                      color: activeDay === i ? "#f5f0e8" : "#5a4e3a",
+                      fontFamily: "system-ui,sans-serif", fontSize: "11px", letterSpacing: "1px", fontWeight: "700", transition: "all 0.2s",
+                    }}>{d.day}</button>
+                  ))}
+                </div>
+
+                <div style={{ padding: "18px 18px 0", display: "flex", alignItems: "baseline", gap: "10px" }}>
+                  <h2 style={{ margin: 0, fontSize: "26px", fontWeight: "normal", color: "#2d4a35" }}>{day.label}</h2>
+                  <span style={{ fontSize: "11px", color: "#9a8a72", fontFamily: "system-ui,sans-serif", letterSpacing: "1px" }}>DAY {activeDay + 1} OF 7</span>
+                </div>
+
+                {[{ label:"🌿 LUNCH (BREAK-FAST)", meal: day.lunch, time:"Noon – 1pm" },
+                  { label:"🍽️ DINNER", meal: day.dinner, time:"6 – 8pm" }].map(({ label, meal, time }) => (
+                  <div key={label} style={{ margin: "14px 16px", background: "#fff", borderRadius: "14px", boxShadow: "0 2px 12px rgba(44,36,22,0.07)", overflow: "hidden" }}>
+                    <div style={{ background: "#f0ebe0", padding: "9px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontSize: "10px", fontFamily: "system-ui,sans-serif", fontWeight: "700", color: "#4a7c59", letterSpacing: "1px" }}>{label}</span>
+                      <span style={{ fontSize: "11px", color: "#9a8a72", fontFamily: "system-ui,sans-serif" }}>{time}</span>
+                    </div>
+                    <div style={{ padding: "15px 18px", display: "flex", alignItems: "flex-start", gap: "14px" }}>
+                      <span style={{ fontSize: "30px", flexShrink: 0 }}>{meal.emoji}</span>
+                      <div>
+                        <div style={{ fontWeight: "bold", fontSize: "16px", marginBottom: "4px" }}>{meal.name}</div>
+                        <div style={{ fontSize: "13px", color: "#6a5e4a", fontFamily: "system-ui,sans-serif", lineHeight: 1.5 }}>{meal.desc}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <div style={{ margin: "14px 16px", background: "#fff", borderRadius: "14px", boxShadow: "0 2px 12px rgba(44,36,22,0.07)", overflow: "hidden" }}>
+                  <div style={{ background: "#f0ebe0", padding: "9px 18px" }}>
+                    <span style={{ fontSize: "10px", fontFamily: "system-ui,sans-serif", fontWeight: "700", color: "#c8860a", letterSpacing: "1px" }}>🥜 SNACKS (WITHIN WINDOW)</span>
+                  </div>
+                  <div style={{ padding: "14px 18px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                    {day.snacks.map(s => (
+                      <span key={s} style={{ background: "#f5efe0", border: "1px solid #ddd0b0", borderRadius: "20px", padding: "6px 14px", fontSize: "13px", fontFamily: "system-ui,sans-serif", color: "#5a4e3a" }}>{s}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 16px" }}>
+                  {[["← Prev", () => setActiveDay(Math.max(0, activeDay-1)), activeDay===0],
+                    ["Next →", () => setActiveDay(Math.min(6, activeDay+1)), activeDay===6]].map(([label,fn,dis]) => (
+                    <button key={label} onClick={fn} disabled={dis} style={{
+                      padding: "10px 20px", border: "1px solid #c8b89a", borderRadius: "8px",
+                      cursor: dis ? "default" : "pointer", background: "#ede7d9",
+                      fontFamily: "system-ui,sans-serif", fontSize: "13px",
+                      color: dis ? "#c0b090" : "#2d4a35", opacity: dis ? 0.5 : 1,
+                    }}>{label}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ═══ SHOPPING ═══ */}
+            {view === "shopping" && (
+              <div style={{ padding: "16px" }}>
+                <div style={{ background: "#fff", borderRadius: "14px", padding: "16px", marginBottom: "14px", boxShadow: "0 2px 10px rgba(44,36,22,0.07)" }}>
+                  <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "11px", color: "#7a6e5a", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "10px", fontWeight: "700" }}>
+                    🛒 Choose Your Shopping Run
+                  </div>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    {[["all","Full Week","Mon – Sun"],["shop1","Shop 1","Mon – Wed"],["shop2","Shop 2","Thu – Sun"]].map(([val,label,sub]) => (
+                      <button key={val} onClick={() => setShopPeriod(val)} style={{
+                        flex: 1, padding: "10px 6px", border: `2px solid ${shopPeriod===val ? "#2d4a35" : "#ddd5c0"}`,
+                        borderRadius: "10px", cursor: "pointer",
+                        background: shopPeriod===val ? "#2d4a35" : "#f5f0e8", transition: "all 0.2s",
+                      }}>
+                        <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "12px", fontWeight: "700", color: shopPeriod===val ? "#f5f0e8" : "#3a3020" }}>{label}</div>
+                        <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "10px", color: shopPeriod===val ? "#8fba8f" : "#9a8a72", marginTop: "2px" }}>{sub}</div>
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{
+                    marginTop: "12px", padding: "10px 14px", borderRadius: "8px",
+                    background: shopPeriod==="shop1" ? "#edf5ed" : shopPeriod==="shop2" ? "#fdf3e3" : "#f0ebe0",
+                    fontFamily: "system-ui,sans-serif", fontSize: "12px",
+                    color: shopPeriod==="shop1" ? "#2d5a3d" : shopPeriod==="shop2" ? "#7a4e0a" : "#5a4e3a",
+                  }}>
+                    {shopPeriod==="all" && "💰 Est. $140–170 total for the week · ⭐ = worth the splurge"}
+                    {shopPeriod==="shop1" && "💰 Est. $75–90 · Heavier protein run — salmon, chicken, beef, eggs"}
+                    {shopPeriod==="shop2" && "💰 Est. $65–80 · Mostly restocks + new fresh produce"}
+                  </div>
+                </div>
+
+                {filteredShopping.map(({ category, note, accent, items }) => (
+                  <div key={category} style={{ marginBottom: "14px", background: "#fff", borderRadius: "14px", boxShadow: "0 2px 10px rgba(44,36,22,0.07)", overflow: "hidden" }}>
+                    <div style={{ background: accent, padding: "11px 18px" }}>
+                      <div style={{ color: "#fff", fontWeight: "bold", fontSize: "14px" }}>{category}</div>
+                      <div style={{ color: "rgba(255,255,255,0.72)", fontSize: "11px", fontFamily: "system-ui,sans-serif", marginTop: "2px" }}>{note}</div>
+                    </div>
+                    <div>
+                      {items.map(({ name, splurge, tip, qty }) => (
+                        <div key={name} style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 18px", borderBottom: "1px solid #f0ebe0" }}>
+                          <span style={{ fontSize: "14px", marginTop: "2px", flexShrink: 0 }}>{splurge ? "⭐" : "✓"}</span>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
+                              <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "13px", fontWeight: splurge ? "600" : "400", color: splurge ? "#2d4a35" : "#3a3020" }}>{name}</div>
+                              {qty && <span style={{ flexShrink: 0, background: "#f0ebe0", borderRadius: "6px", padding: "2px 8px", fontSize: "11px", fontFamily: "system-ui,sans-serif", color: "#5a4e3a", whiteSpace: "nowrap" }}>{qty}</span>}
+                            </div>
+                            {tip && <div style={{ fontSize: "11px", color: "#9a8a72", fontFamily: "system-ui,sans-serif", marginTop: "2px", fontStyle: "italic" }}>{tip}</div>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ═══ TIPS ═══ */}
+            {view === "tips" && (
+              <div style={{ padding: "16px" }}>
+                <h3 style={{ margin: "16px 0 12px", color: "#2d4a35", fontWeight: "normal", fontSize: "20px" }}>Batch Prep & Smart Saves</h3>
+                {batchTips.map(({ icon, text }, i) => (
+                  <div key={i} style={{ display: "flex", gap: "14px", alignItems: "flex-start", background: "#fff", borderRadius: "12px", padding: "15px", marginBottom: "10px", boxShadow: "0 2px 8px rgba(44,36,22,0.06)" }}>
+                    <span style={{ fontSize: "20px", flexShrink: 0 }}>{icon}</span>
+                    <span style={{ fontFamily: "system-ui,sans-serif", fontSize: "14px", color: "#3a3020", lineHeight: 1.5 }}>{text}</span>
+                  </div>
+                ))}
+
+                <h3 style={{ margin: "24px 0 12px", color: "#2d4a35", fontWeight: "normal", fontSize: "20px" }}>Jimmy's Fasting Protocol</h3>
+                {[
+                  { phase: "Daily", label: "16:8 Window", desc: "Noon–8pm eating window. Black coffee + water before noon. This is your baseline — run it every day." },
+                  { phase: "Weekly", label: "One 24hr Fast", desc: "Dinner Thu → Dinner Fri. Water, electrolytes, black coffee only. Deepens autophagy significantly." },
+                  { phase: "Monthly", label: "36–72hr Fast", desc: "The serious longevity work. You've done it before. Family eats normally — you're just skipping with conviction." },
+                ].map(({ phase, label, desc }) => (
+                  <div key={phase} style={{ background: "#fff", borderRadius: "12px", overflow: "hidden", marginBottom: "10px", boxShadow: "0 2px 8px rgba(44,36,22,0.06)" }}>
+                    <div style={{ background: "#2d4a35", padding: "8px 16px", display: "flex", gap: "12px", alignItems: "center" }}>
+                      <span style={{ color: "#8fba8f", fontFamily: "system-ui,sans-serif", fontSize: "10px", letterSpacing: "2px", textTransform: "uppercase" }}>{phase}</span>
+                      <span style={{ color: "#f5f0e8", fontWeight: "bold", fontFamily: "system-ui,sans-serif", fontSize: "14px" }}>{label}</span>
+                    </div>
+                    <div style={{ padding: "12px 16px", fontFamily: "system-ui,sans-serif", fontSize: "13px", color: "#4a3e2a", lineHeight: 1.5 }}>{desc}</div>
+                  </div>
+                ))}
+
+                <div style={{ background: "linear-gradient(135deg,#c8860a22,#c8860a11)", border: "1px solid #c8860a44", borderRadius: "12px", padding: "14px", marginTop: "14px", fontFamily: "system-ui,sans-serif", fontSize: "13px", color: "#7a5010", lineHeight: 1.6 }}>
+                  ⚡ <strong>Electrolytes on keto:</strong> You lose sodium faster than usual. Given your history, be intentional — LMNT or Redmond Re-Lyte daily. Quick mention to your VA doc before any extended fasting.
+                </div>
+              </div>
+            )}
+
+            {/* ═══ SARDINES ═══ */}
+            {view === "sardines" && (
+              <div style={{ padding: "16px" }}>
+                <div style={{ background: "#fff", borderRadius: "14px", padding: "18px", marginBottom: "14px", boxShadow: "0 2px 10px rgba(44,36,22,0.07)" }}>
+                  <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "10px", color: "#4a7c59", letterSpacing: "2px", textTransform: "uppercase", fontWeight: "700", marginBottom: "8px" }}>Bones & Why Even Bother</div>
+                  <p style={{ margin: 0, fontFamily: "system-ui,sans-serif", fontSize: "14px", color: "#3a3020", lineHeight: 1.6 }}>{sardineGuide.why}</p>
+                </div>
+
+                <div style={{ background: "linear-gradient(135deg,#2d4a3514,#4a7c5914)", border: "1px solid #4a7c5933", borderRadius: "14px", padding: "16px", marginBottom: "14px" }}>
+                  <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "13px", fontWeight: "700", color: "#2d4a35", marginBottom: "6px" }}>🐟 {sardineGuide.substitute.title}</div>
+                  <p style={{ margin: 0, fontFamily: "system-ui,sans-serif", fontSize: "13px", color: "#4a3e2a", lineHeight: 1.5 }}>{sardineGuide.substitute.desc}</p>
+                </div>
+
+                <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "10px", color: "#7a6e5a", letterSpacing: "2px", textTransform: "uppercase", fontWeight: "700", margin: "18px 0 10px" }}>
+                  3 Preparations That Actually Work
+                </div>
+
+                {sardineGuide.methods.map((method, i) => (
+                  <div key={i} style={{ background: "#fff", borderRadius: "14px", marginBottom: "12px", boxShadow: "0 2px 10px rgba(44,36,22,0.07)", overflow: "hidden" }}>
+                    <button onClick={() => setSardineOpen(sardineOpen===i ? null : i)} style={{ width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, textAlign: "left" }}>
+                      <div style={{ padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontWeight: "bold", fontSize: "15px", color: "#2c2416", marginBottom: "2px" }}>{method.name}</div>
+                          <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "11px", color: "#4a7c59", fontStyle: "italic", marginBottom: "4px" }}>{method.tag}</div>
+                          <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "12px", color: "#6a5e4a" }}>{method.why}</div>
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px", marginLeft: "12px", flexShrink: 0 }}>
+                          <span style={{ background: "#f0ebe0", borderRadius: "6px", padding: "3px 8px", fontSize: "10px", fontFamily: "system-ui,sans-serif", color: "#5a4e3a" }}>{method.diff}</span>
+                          <span style={{ fontSize: "14px", color: "#9a8a72" }}>{sardineOpen===i ? "▲" : "▼"}</span>
+                        </div>
+                      </div>
+                    </button>
+                    {sardineOpen === i && (
+                      <div style={{ borderTop: "1px solid #f0ebe0", padding: "14px 18px", background: "#faf8f4" }}>
+                        <ol style={{ margin: 0, paddingLeft: "18px", fontFamily: "system-ui,sans-serif", fontSize: "13px", color: "#3a3020", lineHeight: 1.7 }}>
+                          {method.steps.map((step, j) => <li key={j} style={{ marginBottom: "6px" }}>{step}</li>)}
+                        </ol>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <div style={{ background: "#fff", borderRadius: "14px", padding: "18px", marginTop: "4px", boxShadow: "0 2px 10px rgba(44,36,22,0.07)" }}>
+                  <div style={{ fontFamily: "system-ui,sans-serif", fontSize: "10px", color: "#c8860a", letterSpacing: "2px", textTransform: "uppercase", fontWeight: "700", marginBottom: "12px" }}>The Graduation Ladder</div>
+                  {sardineGuide.ladder.map((step, i) => (
+                    <div key={i} style={{ display: "flex", gap: "12px", marginBottom: "12px", alignItems: "flex-start" }}>
+                      <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#2d4a35", color: "#f5f0e8", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", fontFamily: "system-ui,sans-serif", fontWeight: "700", flexShrink: 0, marginTop: "1px" }}>{i+1}</div>
+                      <span style={{ fontFamily: "system-ui,sans-serif", fontSize: "13px", color: "#3a3020", lineHeight: 1.5, paddingTop: "2px" }}>{step}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<MealPlan />);
+  </script>
+</body>
+</html>
